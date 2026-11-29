@@ -192,7 +192,7 @@ async def test_leaderboard_ties_go_to_earliest_submission():
         names = [row.account_name for row in results.all()]
     assert names == ["third", "first", "second"]
 
-
+@pytest.mark.anyio
 @pytest.mark.parametrize(
     "next_url, expected",
     [
