@@ -1,0 +1,63 @@
+{% extends "problem_template.j2" %}
+
+{% block problem_description %}
+  <p>
+  Colour each edge of the complete graph \(K_{43}\) with one of two colours. Can you avoid a monochromatic \(K_5\)? The best bounds are \(43 \le R(5,5) \le 46\). The lower bound is Exoo's 1989 colouring of \(K_{42}\); the upper bound is Angeltveit and McKay (2024). McKay and Radziszowski conjecture \(R(5,5) = 43\), so a perfect score would overturn that conjecture. Large random searches stall far from zero, so any steady improvement in the leaderboard is interesting in itself.
+  </p>
+{% endblock %}
+
+{% block submission_format %}
+  <p>
+  Submit a CSV of \(903\) zeros and ones giving the colour of every edge of \(K_{43}\), listed in the order \(\{0,1\}, \{0,2\}, \dots, \{0,42\}, \{1,2\}, \dots, \{41,42\}\). The score is
+$$\mathsf{score} := \#\{K_5 \text{ in colour 1}\} + \#\{K_5 \text{ in colour 0}\}.$$
+A score of \(0\) proves \(R(5,5) > 43\). Lower is better.
+  </p>
+{% endblock %}
+{% block score_func %}{% raw %}
+def count_cliques(adj, k):
+    """Count k-cliques in a graph given as a list of neighbour bitmasks."""
+    total = 0
+
+    def extend(cand, need):
+        nonlocal total
+        if need == 1:
+            total += cand.bit_count()
+            return
+        while cand:
+            low = cand &amp; -cand
+            v = low.bit_length() - 1
+            cand ^= low
+            nxt = cand &amp; adj[v]
+            if nxt.bit_count() &gt;= need - 1:
+                extend(nxt, need - 1)
+
+    extend((1 &lt;&lt; len(adj)) - 1, k)
+    return total
+
+
+def two_colouring(nums, n):
+    """Edge colours in order (0,1), (0,2), ..., (n-2,n-1); returns (colour 1, colour 0)."""
+    if len(nums) != n * (n - 1) // 2 or any(b not in (0, 1) for b in nums):
+        return None
+    one = [0] * n
+    zero = [0] * n
+    k = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            target = one if nums[k] == 1 else zero
+            target[i] |= 1 &lt;&lt; j
+            target[j] |= 1 &lt;&lt; i
+            k += 1
+    return one, zero
+
+
+N = 43
+
+
+def score(nums: list[int]):
+    graphs = two_colouring(nums, N)
+    if graphs is None:
+        return None
+    one, zero = graphs
+    return count_cliques(one, 5) + count_cliques(zero, 5)
+{% endraw %}{% endblock %}

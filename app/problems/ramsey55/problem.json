@@ -1,0 +1,13 @@
+{
+  "route": "ramsey55",
+  "db_entry": "ramsey55",
+  "title": "Ramsey R(5,5): Colour K43",
+  "order": "lowest",
+  "submission_type": "csv",
+  "variants": {
+    "default": {
+      "name": "default",
+      "score_func": "score"
+    }
+  }
+}
