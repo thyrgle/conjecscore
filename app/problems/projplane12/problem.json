@@ -1,0 +1,13 @@
+{
+  "route": "projplane12",
+  "db_entry": "projplane12",
+  "title": "Projective Plane of Order 12",
+  "order": "lowest",
+  "submission_type": "csv",
+  "variants": {
+    "default": {
+      "name": "default",
+      "score_func": "score"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- The Fano plane, the projective plane of order 2. -->
+<svg width="128" height="116" viewBox="0 0 128 116" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <line x1="64.0" y1="12.0" x2="16.0" y2="104.0" stroke="#78350f" stroke-width="1.5" />
+  <line x1="64.0" y1="12.0" x2="112.0" y2="104.0" stroke="#78350f" stroke-width="1.5" />
+  <line x1="16.0" y1="104.0" x2="112.0" y2="104.0" stroke="#78350f" stroke-width="1.5" />
+  <line x1="64.0" y1="12.0" x2="64.0" y2="104.0" stroke="#78350f" stroke-width="1.5" />
+  <line x1="16.0" y1="104.0" x2="88.0" y2="58.0" stroke="#78350f" stroke-width="1.5" />
+  <line x1="112.0" y1="104.0" x2="40.0" y2="58.0" stroke="#78350f" stroke-width="1.5" />
+  <circle cx="64" cy="73.3" r="30.7" fill="none" stroke="#78350f" stroke-width="1.5" />
+  <circle cx="64.0" cy="12.0" r="5" fill="#7f1d1d" />
+  <circle cx="16.0" cy="104.0" r="5" fill="#7f1d1d" />
+  <circle cx="112.0" cy="104.0" r="5" fill="#7f1d1d" />
+  <circle cx="40.0" cy="58.0" r="5" fill="#7f1d1d" />
+  <circle cx="88.0" cy="58.0" r="5" fill="#7f1d1d" />
+  <circle cx="64.0" cy="104.0" r="5" fill="#7f1d1d" />
+  <circle cx="64.0" cy="73.3" r="5" fill="#7f1d1d" />
+</svg>

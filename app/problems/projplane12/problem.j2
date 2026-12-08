@@ -1,0 +1,40 @@
+{% extends "problem_template.j2" %}
+
+{% block problem_description %}
+  <p>
+  A projective plane of order \(n\) has \(n^2 + n + 1\) points and as many lines, with every line containing \(n + 1\) points and every two points lying on exactly one common line. Planes exist for every prime power \(n\), and every known plane has prime-power order. Order 6 is impossible (Bruck–Ryser), and order 10 was ruled out by a famous computer search (Lam et al., 1989). Order 12 is the smallest case still open.
+  </p>
+{% endblock %}
+
+{% block submission_format %}
+  <p>
+  Submit a CSV of \(157 \times 13 = 2041\) integers between \(0\) and \(156\): \(157\) lines, each given as \(13\) distinct points. Let \(\lambda_{pq}\) be the number of submitted lines containing both points \(p\) and \(q\). Then
+$$\mathsf{score} := \sum_{p < q} (\lambda_{pq} - 1)^2.$$
+A score of \(0\) is a projective plane of order 12. Lower is better.
+  </p>
+{% endblock %}
+{% block score_func %}{% raw %}
+ORDER = 12
+P = ORDER * ORDER + ORDER + 1
+K = ORDER + 1
+
+
+def score(nums: list[int]):
+    if len(nums) != P * K or any(x &lt; 0 or x &gt;= P for x in nums):
+        return None
+    lam = [[0] * P for _ in range(P)]
+    for line_no in range(P):
+        line = nums[line_no * K:(line_no + 1) * K]
+        if len(set(line)) != K:
+            return None
+        for a in range(K):
+            for b in range(a + 1, K):
+                p, q = line[a], line[b]
+                lam[p][q] += 1
+                lam[q][p] += 1
+    total = 0
+    for p in range(P):
+        for q in range(p + 1, P):
+            total += (lam[p][q] - 1) ** 2
+    return total
+{% endraw %}{% endblock %}
