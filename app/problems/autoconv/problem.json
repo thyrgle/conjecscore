@@ -1,0 +1,13 @@
+{
+  "route": "autoconv",
+  "db_entry": "autoconv",
+  "title": "Autoconvolution Inequality (Sidon Constant)",
+  "order": "lowest",
+  "submission_type": "csv",
+  "variants": {
+    "default": {
+      "name": "default",
+      "score_func": "score"
+    }
+  }
+}

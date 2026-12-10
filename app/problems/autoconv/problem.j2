@@ -1,0 +1,33 @@
+{% extends "problem_template.j2" %}
+
+{% block problem_description %}
+  <p>
+  For a non-negative function \(f\) supported on an interval of length \(\tfrac12\), how small can \(\max_x (f * f)(x) \,/\, \big(\int f\big)^2\) be? The infimum \(C\) controls the size of Sidon sets and has been studied for decades. Every explicit step function gives an upper bound on \(C\). The best known upper bound is \(C \le 1.5026646134\) (constant 1a in Terence Tao's optimization-constants repository), and the best lower bound listed there is about \(1.3\). Records have been set by hand constructions, numerical optimisation and, most recently, AI-driven search.
+  </p>
+{% endblock %}
+
+{% block submission_format %}
+  <p>
+  Submit a CSV of between \(1\) and \(2000\) integers \(a_0, \dots, a_{n-1}\), each between \(0\) and \(10^6\) and not all zero. They define the step function on \([0, \tfrac12]\) taking value \(a_i\) on the \(i\)-th of \(n\) equal pieces. Since \(f * f\) is piecewise linear with knots at multiples of \(\tfrac1{2n}\), the ratio is exactly \(2n \max_m c_m / (\sum a_i)^2\), where \(c_m = \sum_{i + j = m} a_i a_j\). Then
+$$\mathsf{score} := \Big\lfloor 10^9 \cdot \frac{2n \max_m c_m}{(\sum_i a_i)^2} \Big\rfloor,$$
+capped at \(2^{31} - 1\). Lower is better.
+  </p>
+{% endblock %}
+{% block score_func %}{% raw %}
+import numpy as np
+
+MAX_N = 2000
+MAX_A = 10 ** 6
+
+
+def score(nums: list[int]):
+    n = len(nums)
+    if n == 0 or n &gt; MAX_N or any(a &lt; 0 or a &gt; MAX_A for a in nums):
+        return None
+    total = sum(nums)
+    if total == 0:
+        return None
+    a = np.array(nums, dtype=np.int64)
+    peak = int(np.convolve(a, a).max())
+    return min((2 * n * peak * 10 ** 9) // (total * total), 2 ** 31 - 1)
+{% endraw %}{% endblock %}

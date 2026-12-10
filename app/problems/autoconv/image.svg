@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- A step function of the kind used for autoconvolution bounds. -->
+<svg width="208" height="108" viewBox="0 0 208 108" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <line x1="8.0" y1="100.0" x2="200.0" y2="100.0" stroke="#78350f" stroke-width="1.5" />
+  <rect x="12" y="40" width="21" height="60" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+  <rect x="35" y="70" width="21" height="30" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+  <rect x="58" y="78" width="21" height="22" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+  <rect x="81" y="80" width="21" height="20" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+  <rect x="104" y="78" width="21" height="22" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+  <rect x="127" y="74" width="21" height="26" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+  <rect x="150" y="66" width="21" height="34" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+  <rect x="173" y="30" width="21" height="70" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+</svg>
