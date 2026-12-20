@@ -1,0 +1,13 @@
+{
+  "route": "schur6",
+  "db_entry": "schur6",
+  "title": "Schur Number S(6)",
+  "order": "highest",
+  "submission_type": "csv",
+  "variants": {
+    "default": {
+      "name": "default",
+      "score_func": "score"
+    }
+  }
+}

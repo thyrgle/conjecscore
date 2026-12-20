@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- A 3-colouring of 1..13 with no monochromatic x + y = z, showing S(3) = 13. -->
+<svg width="240" height="24" viewBox="0 0 240 24" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <rect x="4" y="4" width="16" height="16" fill="#7f1d1d" />
+  <text x="12" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">1</text>
+  <rect x="22" y="4" width="16" height="16" fill="#1e40af" />
+  <text x="30" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">2</text>
+  <rect x="40" y="4" width="16" height="16" fill="#1e40af" />
+  <text x="48" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">3</text>
+  <rect x="58" y="4" width="16" height="16" fill="#7f1d1d" />
+  <text x="66" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">4</text>
+  <rect x="76" y="4" width="16" height="16" fill="#166534" />
+  <text x="84" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">5</text>
+  <rect x="94" y="4" width="16" height="16" fill="#166534" />
+  <text x="102" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">6</text>
+  <rect x="112" y="4" width="16" height="16" fill="#166534" />
+  <text x="120" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">7</text>
+  <rect x="130" y="4" width="16" height="16" fill="#166534" />
+  <text x="138" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">8</text>
+  <rect x="148" y="4" width="16" height="16" fill="#166534" />
+  <text x="156" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">9</text>
+  <rect x="166" y="4" width="16" height="16" fill="#7f1d1d" />
+  <text x="174" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">10</text>
+  <rect x="184" y="4" width="16" height="16" fill="#1e40af" />
+  <text x="192" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">11</text>
+  <rect x="202" y="4" width="16" height="16" fill="#1e40af" />
+  <text x="210" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">12</text>
+  <rect x="220" y="4" width="16" height="16" fill="#7f1d1d" />
+  <text x="228" y="16" font-family="sans-serif" font-size="9" text-anchor="middle" fill="white">13</text>
+</svg>

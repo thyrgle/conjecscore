@@ -1,0 +1,30 @@
+{% extends "problem_template.j2" %}
+
+{% block problem_description %}
+  <p>
+  Colour the integers \(1, 2, \dots, n\) with six colours so that no colour class contains a solution of \(x + y = z\) (with \(x = y\) allowed). The <em>Schur number</em> \(S(6)\) is the largest \(n\) for which this is possible. Only \(S(1), \dots, S(5)\) are known exactly; \(S(5) = 160\) was proved by a massive SAT computation in 2017. Fredricksen and Sweet (2000) showed \(S(6) \ge 536\), and Chen et al. (2026) improved this to \(S(6) \ge 537\). Reaching \(n = 538\) would be a new record.
+  </p>
+{% endblock %}
+
+{% block submission_format %}
+  <p>
+  Submit a CSV of colours \(c_1, c_2, \dots, c_n\), each in \(\{0, 1, 2, 3, 4, 5\}\), where \(c_i\) is the colour of the integer \(i\). The submission is scored only if there are no \(x \le y\) with \(x + y \le n\) and \(c_x = c_y = c_{x+y}\). Then
+$$\mathsf{score} := n.$$
+Higher is better.
+  </p>
+{% endblock %}
+{% block score_func %}{% raw %}
+COLOURS = 6
+
+
+def score(nums: list[int]):
+    n = len(nums)
+    if n == 0 or any(c &lt; 0 or c &gt;= COLOURS for c in nums):
+        return None
+    col = [None] + list(nums)  # col[i] is the colour of i
+    for x in range(1, n + 1):
+        for y in range(x, n + 1 - x):
+            if col[x] == col[y] == col[x + y]:
+                return None
+    return n
+{% endraw %}{% endblock %}
