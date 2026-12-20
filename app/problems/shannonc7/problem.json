@@ -1,0 +1,13 @@
+{
+  "route": "shannonc7",
+  "db_entry": "shannonc7",
+  "title": "Shannon Capacity of the 7-Cycle",
+  "order": "highest",
+  "submission_type": "csv",
+  "variants": {
+    "default": {
+      "name": "default",
+      "score_func": "score"
+    }
+  }
+}

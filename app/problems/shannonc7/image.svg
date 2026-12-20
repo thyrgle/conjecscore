@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- The 7-cycle C7. -->
+<svg width="128" height="128" viewBox="0 0 128 128" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <line x1="64.0" y1="16.0" x2="101.5" y2="34.1" stroke="#78350f" stroke-width="1.2" />
+  <line x1="101.5" y1="34.1" x2="110.8" y2="74.7" stroke="#78350f" stroke-width="1.2" />
+  <line x1="110.8" y1="74.7" x2="84.8" y2="107.2" stroke="#78350f" stroke-width="1.2" />
+  <line x1="84.8" y1="107.2" x2="43.2" y2="107.2" stroke="#78350f" stroke-width="1.2" />
+  <line x1="43.2" y1="107.2" x2="17.2" y2="74.7" stroke="#78350f" stroke-width="1.2" />
+  <line x1="17.2" y1="74.7" x2="26.5" y2="34.1" stroke="#78350f" stroke-width="1.2" />
+  <line x1="26.5" y1="34.1" x2="64.0" y2="16.0" stroke="#78350f" stroke-width="1.2" />
+  <circle cx="64.0" cy="16.0" r="3.5" fill="#7f1d1d" />
+  <circle cx="101.5" cy="34.1" r="3.5" fill="#7f1d1d" />
+  <circle cx="110.8" cy="74.7" r="3.5" fill="#7f1d1d" />
+  <circle cx="84.8" cy="107.2" r="3.5" fill="#7f1d1d" />
+  <circle cx="43.2" cy="107.2" r="3.5" fill="#7f1d1d" />
+  <circle cx="17.2" cy="74.7" r="3.5" fill="#7f1d1d" />
+  <circle cx="26.5" cy="34.1" r="3.5" fill="#7f1d1d" />
+</svg>

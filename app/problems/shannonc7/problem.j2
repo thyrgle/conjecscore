@@ -1,0 +1,40 @@
+{% extends "problem_template.j2" %}
+
+{% block problem_description %}
+  <p>
+  Two words \(u, v \in \mathbb{Z}_7^5\) are <em>confusable</em> if in every coordinate they are equal or differ by \(\pm 1 \pmod 7\). That is, they are adjacent in the fifth strong power \(C_7^{\boxtimes 5}\) of the 7-cycle. How many pairwise non-confusable words can you find? Any independent set of size \(m\) here shows that the Shannon capacity satisfies \(\Theta(C_7) \ge m^{1/5}\). Determining \(\Theta(C_7)\) is a famous open problem in information theory. Polak and Schrijver (2019) found an independent set of size 367, giving \(\Theta(C_7) \ge 367^{1/5} > 3.2578\).
+  </p>
+{% endblock %}
+
+{% block submission_format %}
+  <p>
+  Submit a CSV of distinct integers between \(0\) and \(16806\). Each encodes a word through its five base-7 digits. The submission is scored only if no two words are confusable, and then
+$$\mathsf{score} := \text{number of words}.$$
+Higher is better.
+  </p>
+{% endblock %}
+{% block score_func %}{% raw %}
+DIM = 5
+Q = 7
+
+
+def score(nums: list[int]):
+    if len(nums) == 0 or len(set(nums)) != len(nums):
+        return None
+    if any(n &lt; 0 or n &gt;= Q ** DIM for n in nums):
+        return None
+
+    def digits(n):
+        out = []
+        for _ in range(DIM):
+            out.append(n % Q)
+            n //= Q
+        return out
+
+    words = [digits(n) for n in nums]
+    for i in range(len(words)):
+        for j in range(i + 1, len(words)):
+            if all((a - b) % Q in (0, 1, Q - 1) for a, b in zip(words[i], words[j])):
+                return None
+    return len(nums)
+{% endraw %}{% endblock %}
