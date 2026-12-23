@@ -94,6 +94,36 @@ def test_submit_score_updates_leaderboard(page: Page, base_url: str):
     expect(page.locator("#leaderboard")).to_contain_text("8200")
 
 
+def test_csv_separators(page: Page, base_url: str):
+    page.route("**/problems/golomb/score.js", lambda route: route.fulfill(
+        content_type="text/javascript",
+        body="export const score = async (nums) => nums.toString();",
+    ))
+    page.route("**/problems/golomb-submit", lambda route: route.fulfill())
+    page.goto(base_url + "/problems/golomb")
+
+    error = "Error parsing CSV file!"
+    for contents, status in [
+        ("1,-2,3", "1,-2,3"),
+        ("1, 2 ,3\n", "1,2,3"),
+        ("1,2\r\n3,4\r\n", "1,2,3,4"),
+        ("1,2,\n3,4,\n", "1,2,3,4"),
+        ("1 2\t3\n\n4", "1,2,3,4"),
+        ("1,,2", error),
+        ("1,\n,2", error),
+        ("1,x", error),
+        ("", error),
+        ("1,2.5", "Not every input is an integer!"),
+    ]:
+        page.set_input_files("#submission", {
+            "name": "nums.csv",
+            "mimeType": "text/csv",
+            "buffer": contents.encode(),
+        })
+        page.click('input[type="submit"]')
+        expect(page.locator("#status")).to_have_text(status)
+
+
 def test_json_file_submission_and_variant_switch(page: Page, base_url: str, tmp_path: Path):
     # The problem pages fetch MathJax/highlight.js from CDNs; the submission
     # itself only needs the score modules served by the app itself.
