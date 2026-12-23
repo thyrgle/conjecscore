@@ -118,3 +118,23 @@ def test_json_file_submission_and_variant_switch(page: Page, base_url: str, tmp_
         lambda r: "conway-scores" in r.url and "variant=6273" in r.url
     ):
         page.select_option("#variant-select", label="n = 6273")
+
+
+def test_variant_submission_sends_variant_key(
+    page: Page, base_url: str, tmp_path: Path
+):
+    # Stub the scorers: the real n = 6273 one is too slow for a test.
+    page.route("**/problems/conway/score.js", lambda route: route.fulfill(
+        content_type="text/javascript",
+        body="export const score = async () => 1;"
+             "export const score6273 = async () => 2;",
+    ))
+    page.route("**/problems/conway-submit", lambda route: route.fulfill())
+    page.goto(base_url + "/problems/conway")
+    page.select_option("#variant-select", label="n = 6273")
+    graph_file = tmp_path / "graph.json"
+    graph_file.write_text("{}")
+    page.set_input_files("#submission", graph_file)
+    with page.expect_request("**/problems/conway-submit") as request:
+        page.click('input[type="submit"]')
+    assert request.value.post_data_json == {"submission": "{}", "variant": "6273"}

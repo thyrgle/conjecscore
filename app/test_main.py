@@ -166,6 +166,44 @@ async def test_submit_score_updates_leaderboard():
 
 
 @pytest.mark.anyio
+async def test_variant_submission_uses_its_own_scorer_and_board(monkeypatch):
+    async def fake_score(graph):
+        return 424242
+
+    # The real n = 6273 scorer is too slow for a test.
+    monkeypatch.setattr("app.problems.conway.score.score6273", fake_score)
+    await create_db_and_tables()
+    email = f"{uuid.uuid4()}@example.com"
+    nickname = f"variant_{uuid.uuid4().hex[:8]}"
+    async with make_client() as ac:
+        await register_user(ac, email, "password_1", nickname)
+        await ac.post(
+            "/auth/jwt/login",
+            data={"username": email, "password": "password_1"},
+        )
+        response = await ac.post(
+            "/problems/conway-submit",
+            json={"submission": "{}", "variant": "6273"},
+        )
+        assert response.status_code == 200
+
+        board = await ac.get("/problems/conway-scores?variant=6273")
+        assert nickname in board.text
+        assert "424242" in board.text
+        default_board = await ac.get("/problems/conway-scores")
+        assert nickname not in default_board.text
+        # The profile only covers default variants.
+        profile = await ac.get("/me")
+        assert "424242" not in profile.text
+
+        response = await ac.post(
+            "/problems/conway-submit",
+            json={"submission": "{}", "variant": "nope"},
+        )
+        assert response.status_code == 400
+
+
+@pytest.mark.anyio
 async def test_leaderboard_ties_go_to_earliest_submission():
     await create_db_and_tables()
     # A made-up problem so entries from other tests don't interfere.
