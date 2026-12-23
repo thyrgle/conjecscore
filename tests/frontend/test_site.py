@@ -137,4 +137,4 @@ def test_variant_submission_sends_variant_key(
     page.set_input_files("#submission", graph_file)
     with page.expect_request("**/problems/conway-submit") as request:
         page.click('input[type="submit"]')
-    assert request.value.post_data_json["variant"] == "6273"
+    assert request.value.post_data_json == {"submission": "{}", "variant": "6273"}
