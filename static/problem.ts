@@ -31,7 +31,9 @@ function safeJSONParse(json_string: string): Input {
 
 function safeCSVParse(csv_string: string): Input {
   try {
-    const csv_list = csv_string.trim().split(",");
+    // Values may be separated by commas, whitespace or newlines, and may end
+    // with a comma. An empty value ("1,,2") is still an error.
+    const csv_list = csv_string.trim().replace(/,$/, "").split(/\s*,\s*|\s+/);
     const numbers = csv_list.map((num) => new Decimal(num));
     if (!numbers.every((num) => num.isInt())) {
       return "Not every input is an integer!";
