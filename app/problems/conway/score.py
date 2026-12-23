@@ -1,13 +1,25 @@
+import asyncio
+
+
 def conway_score(graph, n):
+    # Neighbourhoods as int bitmasks: rebuilding sets for every pair takes
+    # minutes for n = 6273.
+    bits = {}
+    masks = []
+    neighbours = []
+    for i in range(n):
+        adjacent = set(graph[str(i)])
+        neighbours.append(adjacent)
+        mask = 0
+        for v in adjacent:
+            mask |= 1 << bits.setdefault(v, len(bits))
+        masks.append(mask)
     bad_count = 0
     for i in range(n):
+        mask = masks[i]
         for j in range(i+1, n):
-            try:
-                c = len(set(graph[str(i)]) & set(graph[str(j)]))
-                e = int(i in graph[str(j)])
-                bad_count += (c - (2 - e)) * (c - (2 - e))
-            except IndexError:
-                return None
+            defect = (mask & masks[j]).bit_count() - 2 + (i in neighbours[j])
+            bad_count += defect * defect
     return bad_count
 
 
@@ -16,4 +28,5 @@ async def score(graph):
 
 
 async def score6273(graph):
-    return conway_score(graph, 6273)
+    # Takes most of a minute, so keep it off the event loop.
+    return await asyncio.to_thread(conway_score, graph, 6273)
