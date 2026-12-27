@@ -1,8 +1,11 @@
 import json
+import time
 import uuid
 from pathlib import Path
 
 from playwright.sync_api import Page, expect
+
+from app.problems.conway.score import conway_score
 
 
 def register_and_login(page: Page, base_url: str) -> tuple[str, str]:
@@ -81,6 +84,12 @@ def test_register_login_profile_and_logout_flow(page: Page, base_url: str):
 def test_submit_score_updates_leaderboard(page: Page, base_url: str):
     nickname, _ = register_and_login(page, base_url)
 
+    def slow_submit(route):
+        # Give a leaderboard reload that doesn't wait for the save time to win.
+        time.sleep(1)
+        route.continue_()
+
+    page.route("**/problems/collatz-submit", slow_submit)
     page.goto(base_url + "/problems/collatz")
     page.fill("#submission", "27")
     with page.expect_response(
@@ -89,9 +98,26 @@ def test_submit_score_updates_leaderboard(page: Page, base_url: str):
         page.click('input[type="submit"]')
     expect(page.locator("#status")).to_have_text("You scored 8200.")
 
-    page.reload()
+    # The leaderboard updates without a page reload.
     expect(page.locator("#leaderboard")).to_contain_text(nickname)
     expect(page.locator("#leaderboard")).to_contain_text("8200")
+
+
+def test_failed_submission_is_reported(page: Page, base_url: str):
+    page.goto(base_url + "/problems/collatz")
+    page.fill("#submission", "27")
+    status = page.locator("#status")
+
+    page.click('input[type="submit"]')
+    expect(status).to_have_text("You scored 8200. Log in to save your score.")
+
+    for fail in (lambda r: r.fulfill(status=500), lambda r: r.abort()):
+        page.route("**/problems/collatz-submit", fail)
+        status.evaluate("el => { el.textContent = ''; }")
+        page.click('input[type="submit"]')
+        expect(status).to_have_text(
+            "You scored 8200. Your score could not be saved."
+        )
 
 
 def test_csv_separators(page: Page, base_url: str):
@@ -122,6 +148,131 @@ def test_csv_separators(page: Page, base_url: str):
         })
         page.click('input[type="submit"]')
         expect(page.locator("#status")).to_have_text(status)
+
+
+def test_invalid_submissions_are_not_sent(page: Page, base_url: str):
+    page.route("**/problems/golomb/score.js", lambda route: route.fulfill(
+        content_type="text/javascript",
+        body="export const score = async () => window.fakeScore;",
+    ))
+    sent = []
+
+    def record(route):
+        sent.append(route.request.post_data_json["submission"])
+        route.fulfill()
+
+    page.route("**/problems/golomb-submit", record)
+    page.goto(base_url + "/problems/golomb")
+
+    # Ends with one that is sent, so a wrongly sent one would arrive before it.
+    for score, status, contents in [
+        ("Not a Golomb ruler!", "Not a Golomb ruler!", "1,2"),
+        ("Could not score CSV file!", "Could not score CSV file!", "1,3"),
+        ("Scoring on server!", "Scoring on server!", "1,4"),
+        # Too large for the browser to check exactly.
+        ("Not distinct!", "Not distinct!", "9007199254740992,1"),
+        (7, "You scored 7.", "1,5"),
+    ]:
+        page.evaluate("score => { window.fakeScore = score; }", score)
+        page.set_input_files("#submission", {
+            "name": "nums.csv",
+            "mimeType": "text/csv",
+            "buffer": contents.encode(),
+        })
+        page.click('input[type="submit"]')
+        expect(page.locator("#status")).to_have_text(status)
+    page.wait_for_load_state("networkidle")
+    assert sent == ["1,3", "1,4", "9007199254740992,1", "1,5"]
+
+
+def test_numbers_can_be_pasted(page: Page, base_url: str):
+    page.route("**/problems/magicsos-submit", lambda r: r.fulfill(status=400))
+    page.goto(base_url + "/problems/magicsos")
+    status = page.locator("#status")
+
+    page.click('input[type="submit"]')
+    expect(status).to_have_text("No CSV submitted!")
+
+    page.fill("#submission-text", "1 2 3\n4 5 6\n7 8")
+    page.click('input[type="submit"]')
+    expect(status).to_have_text("Need 9 numbers!")
+
+    page.fill("#submission-text", "1 2 3\n4 5 6\n7 8 9")
+    with page.expect_request("**/problems/magicsos-submit") as request:
+        page.click('input[type="submit"]')
+    assert request.value.post_data_json == {
+        "submission": "1,2,3,4,5,6,7,8,9", "variant": "default"
+    }
+    expect(status).to_contain_text("You scored")
+    expect(status).to_contain_text("The server rejected this submission")
+
+    page.set_input_files("#submission", {
+        "name": "nums.csv", "mimeType": "text/csv", "buffer": b"1,2",
+    })
+    page.click('input[type="submit"]')
+    expect(status).to_have_text(
+        "Use either the file or the text box, not both!"
+    )
+
+    page.fill("#submission-text", "")
+    page.set_input_files("#submission", {
+        "name": "nums.csv", "mimeType": "text/csv",
+        "buffer": b"1" * 20_000_001,
+    })
+    page.click('input[type="submit"]')
+    expect(status).to_have_text("The file is too large! (Limit: 20 MB)")
+
+
+def test_problem_can_supply_its_own_parser(page: Page, base_url: str):
+    page.route("**/problems/collatz/score.js", lambda route: route.fulfill(
+        content_type="text/javascript",
+        body="""
+            import {safeNumberParse} from "../../../static/parse.js";
+            export const parse = (s) => safeNumberParse(s.replaceAll("_", ""));
+            export const score = async (n) => n;
+        """,
+    ))
+    page.route("**/problems/collatz-submit", lambda route: route.fulfill())
+    page.goto(base_url + "/problems/collatz")
+    page.fill("#submission", "1_000")
+    page.click('input[type="submit"]')
+    expect(page.locator("#status")).to_have_text("You scored 1000.")
+
+
+def test_conway_graph_validation(page: Page, base_url: str):
+    sent = []
+
+    def record(route):
+        sent.append(route.request.post_data_json["submission"])
+        route.fulfill()
+
+    page.route("**/problems/conway-submit", record)
+    page.goto(base_url + "/problems/conway")
+    # A cycle, so that the score depends on edges being recognised.
+    cycle = {str(i): [(i - 1) % 99, (i + 1) % 99] for i in range(99)}
+
+    for graph, status in [
+        ([], "The JSON file must be an adjacency list!"),
+        ({k: v for k, v in cycle.items() if k != "5"}, "Vertex 5 is missing!"),
+        (cycle | {"99": []}, "Only the vertices 0 to 98 are allowed as keys!"),
+        (cycle | {"0": 1}, "The neighbors of vertex 0 must be a list!"),
+        (cycle | {"0": ["1", "98"]},
+         "The neighbors of vertex 0 must be numbers from 0 to 98!"),
+        (cycle | {"0": [0, 1, 98]}, "Vertex 0 cannot neighbor itself!"),
+        (cycle | {"0": [98]},
+         "Vertex 1 lists 0 as a neighbor, but not the other way around!"),
+        # The browser and the server must agree.
+        (cycle, f"You scored {conway_score(cycle, 99)}."),
+    ]:
+        page.set_input_files("#submission", {
+            "name": "graph.json",
+            "mimeType": "application/json",
+            "buffer": json.dumps(graph).encode(),
+        })
+        page.click('input[type="submit"]')
+        expect(page.locator("#status")).to_have_text(status)
+    page.wait_for_load_state("networkidle")
+    assert [json.loads(graph) for graph in sent] == [cycle]
 
 
 def test_json_file_submission_and_variant_switch(page: Page, base_url: str, tmp_path: Path):

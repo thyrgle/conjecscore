@@ -5,6 +5,7 @@ from httpx import ASGITransport, AsyncClient
 
 from .db import User, create_db_and_tables, engine
 from .main import app
+from .problems.conway.score import conway_score
 from .routers.problems.problems import (
     leaderboard_query,
     problem_registry,
@@ -163,6 +164,68 @@ async def test_submit_score_updates_leaderboard():
         response = await ac.get("/problems/collatz-scores")
         assert response.status_code == 200
         assert nickname in response.text
+
+
+@pytest.mark.anyio
+async def test_submit_requires_login():
+    async with make_client() as ac:
+        response = await ac.post(
+            "/problems/collatz-submit",
+            json={"submission": "27", "variant": "default"},
+        )
+    assert response.status_code == 401
+
+
+@pytest.mark.anyio
+async def test_invalid_submissions_are_rejected(monkeypatch):
+    await create_db_and_tables()
+    email = f"{uuid.uuid4()}@example.com"
+    async with make_client() as ac:
+        await register_user(ac, email, "password_1", "tester")
+        await ac.post(
+            "/auth/jwt/login",
+            data={"username": email, "password": "password_1"},
+        )
+
+        async def submit(problem, submission):
+            response = await ac.post(
+                f"/problems/{problem}-submit", json={"submission": submission}
+            )
+            return response.status_code
+
+        assert await submit("collatz", "x") == 400  # Not a number.
+        assert await submit("collatz", "-1") == 400  # Rejected by the scorer.
+        assert await submit("magicsos", "1,,2") == 400
+        assert await submit("conway", "{") == 400
+        assert await submit("conway", "{}") == 400
+        assert await submit("collatz", "1" * 20_000_001) == 422
+
+        # A problem's own `parse` replaces the default one.
+        monkeypatch.setattr(
+            "app.problems.collatz.score.parse", lambda s: len(s), raising=False
+        )
+        assert await submit("collatz", "x") == 200
+
+
+def test_conway_graph_validation():
+    def triangle(**changes):
+        return {"0": [1, 2], "1": [0, 2], "2": [0, 1]} | changes
+
+    assert conway_score(triangle(), 3) == 0
+    # One edge: 0 and 1 share no neighbour, nor do the two other pairs.
+    assert conway_score({"0": [1], "1": [0], "2": []}, 3) == 1 + 4 + 4
+    for graph in [
+        [],
+        {"0": [1, 2], "1": [0, 2]},  # Missing vertex.
+        triangle(**{"3": []}),  # Extra key.
+        triangle(**{"0": None}),
+        triangle(**{"0": ["1", "2"]}),
+        triangle(**{"0": [1, 2, 3]}),
+        triangle(**{"0": [-1, 1, 2]}),
+        triangle(**{"0": [0, 1, 2]}),  # Self-loop.
+        triangle(**{"0": [1]}),  # 2 lists 0, but not the other way around.
+    ]:
+        assert conway_score(graph, 3) is None, graph
 
 
 @pytest.mark.anyio

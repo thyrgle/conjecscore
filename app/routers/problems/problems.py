@@ -56,6 +56,9 @@ parse_table = {
     "text": parse_integer
 }
 
+# In characters. The browser has the same limit, see `static/problem.ts`.
+MAX_SUBMISSION_LENGTH = 20_000_000
+
 
 _submit_order_map = {
     "lowest": lambda x,y: x > y,
@@ -185,14 +188,29 @@ def register_problem(mod, problem_info):
 
     post = router.post("/" + problem_info["route"] + "-submit",
                        response_class=HTMLResponse)
-    async def prob_submit(submission: Annotated[str, Body()],
+    async def prob_submit(submission: Annotated[
+                              str, Body(max_length=MAX_SUBMISSION_LENGTH)
+                          ],
                           variant: Annotated[str, Body()] = "default",
                           user: User=Depends(current_active_user)):
+        if user is None:
+            raise HTTPException(status_code=401, detail="Not logged in")
         if variant not in problem_info["variants"]:
             raise HTTPException(status_code=400, detail="Unknown variant")
-        data = parse_table[problem_info["submission_type"]](submission)
-        score = getattr(mod, problem_info["variants"][variant]["score_func"])
-        await submit_score(await score(data), user, problem_info, variant)
+        # Problems can define their own `parse` in `score.py`.
+        parse = getattr(mod, "parse",
+                        parse_table[problem_info["submission_type"]])
+        try:
+            data = parse(submission)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Could not parse")
+        score_func = getattr(
+            mod, problem_info["variants"][variant]["score_func"]
+        )
+        score = await score_func(data)
+        if score is None:
+            raise HTTPException(status_code=400, detail="Invalid submission")
+        await submit_score(score, user, problem_info, variant)
     post(prob_submit)
 
 

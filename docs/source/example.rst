@@ -75,6 +75,25 @@ In the same problem directory, add the file ``score.ts``:
 
 A couple things to note: We often support Javascript `bigint <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt>`_ so please check the link and become familiar with the quirks (like why there is an ``n`` after ``5``). Also, (like mentioned above in the first note) a user may accidentally enter a non-number. We prevent that from being sent to the server by returning a ``string`` that corresponds to the error message.
 
+---------------------------------
+Parsing the Submission (Optional)
+---------------------------------
+
+By default the submission is parsed according to the ``submission_type`` in ``problem.json`` (see below): ``"text"`` is a single integer, ``"csv"`` is a list of integers (from a file or pasted into a text box) and ``"json"`` is any JSON file. If your problem needs something else, export a ``parse`` function from ``score.ts``. The default parsers in ``conjecscore/static/parse.ts`` can be reused. Return a ``string`` to show an error message to the user:
+
+.. code-block:: typescript
+
+   import {safeNumberParse} from "../../../static/parse.js";
+
+   // Allow numbers such as 1_000_000.
+   export function parse(contents: string) {
+     return safeNumberParse(contents.replaceAll("_", ""));
+   }
+
+The server receives the *parsed* submission converted back to text, not the original file, so ``parse`` should return the usual kind of value for the ``submission_type``: a ``bigint``, a list of numbers, or JSON.
+
+The server also uses a ``parse`` function from ``score.py`` if there is one. It takes the text and should raise a ``ValueError`` if the submission is invalid.
+
 ---------------------
 A Problem Description
 ---------------------
