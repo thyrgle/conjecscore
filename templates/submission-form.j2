@@ -6,6 +6,14 @@
              id="submission"
              accept=".{{ submission_type }}"
              name="submission"></input>
+      {% if submission_type == "csv" %}
+        {# Not a text input: those drop newlines, which would join numbers. #}
+        <textarea class="submit-txt w-full"
+                  id="submission-text"
+                  rows="1"
+                  aria-label="Or paste the numbers"
+                  placeholder="Or paste the numbers"></textarea>
+      {% endif %}
     {% else %}
       <input class="submit-txt w-full"
              type="{{ submission_type }}"

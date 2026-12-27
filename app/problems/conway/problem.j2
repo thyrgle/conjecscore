@@ -20,7 +20,7 @@
 
 {% block submission_format %}
   <p>
-  Please submit your graph as a <a class="text-sky-500" href="https://www.json.org/json-en.html">JSON file</a>. The JSON file should correspond to an adjacency list of the graph \(G\). The vertices should be labelled \(0\) through \(98\). The server will then parse the submission and score the graph based on the Hutnyk score.
+  Please submit your graph as a <a class="text-sky-500" href="https://www.json.org/json-en.html">JSON file</a>. The JSON file should correspond to an adjacency list of the graph \(G\). The keys should be exactly the vertices \(0\) through \(n - 1\) (so \(0\) through \(98\) for \(n = 99\)), and each value should be the list of neighbors as numbers, such as <code>{"0": [1, 2], "1": [0], "2": [0]}</code>. Every edge must be listed at both of its vertices, and a vertex cannot neighbor itself. The server will then parse the submission and score the graph based on the Hutnyk score.
   </p>
 {% endblock %}
 {% block score_func %}

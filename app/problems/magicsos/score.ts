@@ -4,6 +4,9 @@ import * as math from 'https://esm.sh/mathjs';
 
 export async function score(submission: Decimal[]) {
   try {
+    if (submission.length != 9) {
+      return "Need 9 numbers!";
+    }
     const entries = submission.map((num) => num.toNumber());
     const std = Math.sqrt(math.variance(entries, 'uncorrected') as number);
     console.log(std);

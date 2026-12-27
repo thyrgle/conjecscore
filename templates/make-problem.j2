@@ -1,9 +1,11 @@
 <script type="module">
 import {Problem} from '/static/problem.js';
-import { {{ variant_funcs|join(', ') }} } from '{{ js_file }}';
+import {defaultParsers} from '/static/parse.js';
+import * as scorer from '{{ js_file }}';
+const parse = scorer.parse ?? defaultParsers["{{ submission_type }}"];
 const funcMap = {
   {% for func in variant_funcs %}
-    "{{ func }}": {{ func }},
+    "{{ func }}": scorer.{{ func }},
   {% endfor %}
 };
 const funcRouteMap = {
@@ -11,11 +13,11 @@ const funcRouteMap = {
     "{{ func }}": "{{ route }}",
   {% endfor %}
 };
-let variantFunc = score;
+let variantFunc = scorer.score;
 let variant = "default";
 document.addEventListener("DOMContentLoaded", function() {
   let problem = new Problem(
-    score, "{{ submission_type }}",
+    scorer.score, parse, "{{ submission_type }}",
     window.location.href + "-submit",
     "default"
   ); 
@@ -25,7 +27,7 @@ document.addEventListener("DOMContentLoaded", function() {
     variantFunc = funcMap[event.target.value];
     variant = funcRouteMap[event.target.value];
     problem = new Problem(
-      variantFunc,
+      variantFunc, parse,
       "{{ submission_type }}", window.location.href + "-submit",
       variant
     );
