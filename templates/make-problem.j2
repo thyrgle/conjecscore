@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", function() {
     problem = new Problem(
       variantFunc,
       "{{ submission_type }}", window.location.href + "-submit",
-      varSelect.value
+      funcRouteMap[varSelect.value]
     );
     let leaderboard = document.getElementById("leaderboard");
     const leaders = fetch(

@@ -125,8 +125,10 @@ async def me(request: Request,
         op_order = _render_order_map[op_order]
         query = select(Entry) \
                .where(Entry.account_id == user.id) \
-               .where(Entry.problem == db_entry)
+               .where(Entry.problem == db_entry) \
+               .where(Entry.variant == "default")
         best_query = select(Entry).where(Entry.problem == db_entry) \
+                                  .where(Entry.variant == "default") \
                                   .order_by(order(Entry.score)).limit(1)
         async with engine.connect() as conn:
             results = await conn.execute(query)

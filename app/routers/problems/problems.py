@@ -188,9 +188,11 @@ def register_problem(mod, problem_info):
     async def prob_submit(submission: Annotated[str, Body()],
                           variant: Annotated[str, Body()] = "default",
                           user: User=Depends(current_active_user)):
+        if variant not in problem_info["variants"]:
+            raise HTTPException(status_code=400, detail="Unknown variant")
         data = parse_table[problem_info["submission_type"]](submission)
-        score = getattr(mod, problem_info["variants"]["default"]["score_func"])
-        await submit_score(await score(data), user, problem_info)
+        score = getattr(mod, problem_info["variants"][variant]["score_func"])
+        await submit_score(await score(data), user, problem_info, variant)
     post(prob_submit)
 
 
