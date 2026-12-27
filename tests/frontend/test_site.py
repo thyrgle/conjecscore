@@ -1,4 +1,5 @@
 import json
+import time
 import uuid
 from pathlib import Path
 
@@ -81,6 +82,12 @@ def test_register_login_profile_and_logout_flow(page: Page, base_url: str):
 def test_submit_score_updates_leaderboard(page: Page, base_url: str):
     nickname, _ = register_and_login(page, base_url)
 
+    def slow_submit(route):
+        # Give a leaderboard reload that doesn't wait for the save time to win.
+        time.sleep(1)
+        route.continue_()
+
+    page.route("**/problems/collatz-submit", slow_submit)
     page.goto(base_url + "/problems/collatz")
     page.fill("#submission", "27")
     with page.expect_response(
@@ -89,7 +96,7 @@ def test_submit_score_updates_leaderboard(page: Page, base_url: str):
         page.click('input[type="submit"]')
     expect(page.locator("#status")).to_have_text("You scored 8200.")
 
-    page.reload()
+    # The leaderboard updates without a page reload.
     expect(page.locator("#leaderboard")).to_contain_text(nickname)
     expect(page.locator("#leaderboard")).to_contain_text("8200")
 
