@@ -124,6 +124,41 @@ def test_csv_separators(page: Page, base_url: str):
         expect(page.locator("#status")).to_have_text(status)
 
 
+def test_invalid_submissions_are_not_sent(page: Page, base_url: str):
+    page.route("**/problems/golomb/score.js", lambda route: route.fulfill(
+        content_type="text/javascript",
+        body="export const score = async () => window.fakeScore;",
+    ))
+    sent = []
+
+    def record(route):
+        sent.append(route.request.post_data_json["submission"])
+        route.fulfill()
+
+    page.route("**/problems/golomb-submit", record)
+    page.goto(base_url + "/problems/golomb")
+
+    # Ends with one that is sent, so a wrongly sent one would arrive before it.
+    for score, status, contents in [
+        ("Not a Golomb ruler!", "Not a Golomb ruler!", "1,2"),
+        ("Could not score CSV file!", "Could not score CSV file!", "1,3"),
+        ("Scoring on server!", "Scoring on server!", "1,4"),
+        # Too large for the browser to check exactly.
+        ("Not distinct!", "Not distinct!", "9007199254740992,1"),
+        (7, "You scored 7.", "1,5"),
+    ]:
+        page.evaluate("score => { window.fakeScore = score; }", score)
+        page.set_input_files("#submission", {
+            "name": "nums.csv",
+            "mimeType": "text/csv",
+            "buffer": contents.encode(),
+        })
+        page.click('input[type="submit"]')
+        expect(page.locator("#status")).to_have_text(status)
+    page.wait_for_load_state("networkidle")
+    assert sent == ["1,3", "1,4", "9007199254740992,1", "1,5"]
+
+
 def test_json_file_submission_and_variant_switch(page: Page, base_url: str, tmp_path: Path):
     # The problem pages fetch MathJax/highlight.js from CDNs; the submission
     # itself only needs the score modules served by the app itself.

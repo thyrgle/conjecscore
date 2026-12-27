@@ -66,6 +66,15 @@ const parse: Record<string, ((s: string) => Input)> = {
   "text": safeNumberParse
 }
 
+// A string from a score function means the submission is invalid, unless the
+// browser could not score it reliably. The server has the final say on those.
+function needsServer(message: string, input: Input): boolean {
+  return /^(Could not score|Scoring on server)/.test(message)
+    // Score functions round integers this large, so they may wrongly reject.
+    || (Array.isArray(input)
+        && input.some((num) => !Number.isSafeInteger(Number(num))));
+}
+
 class Problem {
   private readonly score: (file: Input) => Promise<Result>;
   private readonly extension: string;
@@ -111,6 +120,7 @@ class Problem {
       const s = await this.score(inputContents);
       if (typeof s === "string") { // Problem scoring contents.
         statusDiv!.textContent = s;
+        if (!needsServer(s, inputContents)) return;
       } else {
         statusDiv!.textContent = `You scored ${s}.`;
       }
