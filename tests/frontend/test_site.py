@@ -101,6 +101,23 @@ def test_submit_score_updates_leaderboard(page: Page, base_url: str):
     expect(page.locator("#leaderboard")).to_contain_text("8200")
 
 
+def test_failed_submission_is_reported(page: Page, base_url: str):
+    page.goto(base_url + "/problems/collatz")
+    page.fill("#submission", "27")
+    status = page.locator("#status")
+
+    page.click('input[type="submit"]')
+    expect(status).to_have_text("You scored 8200. Log in to save your score.")
+
+    for fail in (lambda r: r.fulfill(status=500), lambda r: r.abort()):
+        page.route("**/problems/collatz-submit", fail)
+        status.evaluate("el => { el.textContent = ''; }")
+        page.click('input[type="submit"]')
+        expect(status).to_have_text(
+            "You scored 8200. Your score could not be saved."
+        )
+
+
 def test_csv_separators(page: Page, base_url: str):
     page.route("**/problems/golomb/score.js", lambda route: route.fulfill(
         content_type="text/javascript",
