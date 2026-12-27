@@ -166,6 +166,16 @@ async def test_submit_score_updates_leaderboard():
 
 
 @pytest.mark.anyio
+async def test_submit_requires_login():
+    async with make_client() as ac:
+        response = await ac.post(
+            "/problems/collatz-submit",
+            json={"submission": "27", "variant": "default"},
+        )
+    assert response.status_code == 401
+
+
+@pytest.mark.anyio
 async def test_variant_submission_uses_its_own_scorer_and_board(monkeypatch):
     async def fake_score(graph):
         return 424242

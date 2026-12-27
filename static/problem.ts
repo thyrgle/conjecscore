@@ -114,7 +114,8 @@ class Problem {
       } else {
         statusDiv!.textContent = `You scored ${s}.`;
       }
-      fetch(this.post_url, {
+      // Wait for the save, so the leaderboard reload includes this score.
+      const response = await fetch(this.post_url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -123,7 +124,12 @@ class Problem {
           "submission": stringify[this.extension](inputContents),
           "variant": this.variant
         }),
-      }); 
+      }).catch(() => null); // No connection.
+      if (!response?.ok) {
+        statusDiv!.textContent += response?.status === 401
+          ? " Log in to save your score."
+          : " Your score could not be saved.";
+      }
     }
   }
 }

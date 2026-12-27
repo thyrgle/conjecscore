@@ -12,6 +12,7 @@ const funcRouteMap = {
   {% endfor %}
 };
 let variantFunc = score;
+let variant = "default";
 document.addEventListener("DOMContentLoaded", function() {
   let problem = new Problem(
     score, "{{ submission_type }}",
@@ -22,14 +23,15 @@ document.addEventListener("DOMContentLoaded", function() {
     const varSelect = document.getElementById("variant-select")
     varSelect.onchange = (event) => {
     variantFunc = funcMap[event.target.value];
+    variant = funcRouteMap[event.target.value];
     problem = new Problem(
       variantFunc,
       "{{ submission_type }}", window.location.href + "-submit",
-      funcRouteMap[varSelect.value]
+      variant
     );
     let leaderboard = document.getElementById("leaderboard");
     const leaders = fetch(
-      window.location.href + "-scores?variant=" + funcRouteMap[varSelect.value]
+      window.location.href + "-scores?variant=" + variant
     );
     leaders.then((resp) => resp.text())
            .then((scores) => leaderboard.innerHTML = scores)
@@ -41,7 +43,7 @@ document.addEventListener("DOMContentLoaded", function() {
     problem.submit(e).then((result) => {
     let leaderboard = document.getElementById("leaderboard");
     const leaders = fetch(
-      window.location.href + "-scores?variant=" + funcRouteMap[varSelect.value]
+      window.location.href + "-scores?variant=" + variant
     );
     leaders.then((resp) => resp.text())
            .then((scores) => leaderboard.innerHTML = scores)

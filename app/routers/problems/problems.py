@@ -188,6 +188,8 @@ def register_problem(mod, problem_info):
     async def prob_submit(submission: Annotated[str, Body()],
                           variant: Annotated[str, Body()] = "default",
                           user: User=Depends(current_active_user)):
+        if user is None:
+            raise HTTPException(status_code=401, detail="Not logged in")
         if variant not in problem_info["variants"]:
             raise HTTPException(status_code=400, detail="Unknown variant")
         data = parse_table[problem_info["submission_type"]](submission)
