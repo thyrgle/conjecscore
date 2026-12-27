@@ -114,7 +114,8 @@ class Problem {
       } else {
         statusDiv!.textContent = `You scored ${s}.`;
       }
-      fetch(this.post_url, {
+      // Wait for the save, so the leaderboard reload includes this score.
+      await fetch(this.post_url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
